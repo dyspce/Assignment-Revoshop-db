@@ -10,17 +10,19 @@ Skema database PostgreSQL untuk toko online RevoShop (Checkpoint 1, Backend Deve
 1. Install PostgreSQL dan pastikan service berjalan.
 2. Buat database:
    ```bash
-   psql -U postgres -c "CREATE DATABASE revoshop_db;"
+<<<<<<< HEAD
+   psql -U postgres -c "CREATE DATABASE revoshop-db;"
+=======
    ```
 3. Jalankan file SQL berurutan:
    ```bash
-   psql -U postgres -d revoshop_db -f schema.sql
-   psql -U postgres -d revoshop_db -f seed.sql
-   psql -U postgres -d revoshop_db -f queries.sql
+   psql -U postgres -d revoshop-db -f schema.sql
+   psql -U postgres -d revoshop-db -f seed.sql
+   psql -U postgres -d revoshop-db -f queries.sql
    ```
 4. Cek hasilnya:
    ```bash
-   psql -U postgres -d revoshop_db -c "\dt"
+   psql -U postgres -d revoshop-db -c "\dt"
    ```
 
 `schema.sql` bisa dijalankan ulang kapan saja karena menghapus tabel lama terlebih dahulu.
