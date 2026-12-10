@@ -21,3 +21,8 @@ Desktop.ini
 
 # Dependency (kalau nanti ada proyek Node.js)
 node_modules/
+
+# venv
+venv/
+__pycache__/
+*.pyc
