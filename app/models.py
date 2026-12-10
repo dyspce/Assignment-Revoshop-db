@@ -30,6 +30,7 @@ class User(db.Model):
     email = db.Column(db.String(150), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
+    role = db.Column(db.String(20), nullable=False, server_default="buyer")
 
     # === TAHAP MIGRASI ROLE: tambahkan baris ini SETELAH migrasi awal ===
     #role = db.Column(db.String(20), nullable=False, server_default="buyer")
