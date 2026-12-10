@@ -15,6 +15,8 @@ def create_app(config_class=Config):
 
     from . import models  # noqa: F401
     from .routes.products import products_bp
+    from .seed import seed_command
+    app.cli.add_command(seed_command)
 
     app.register_blueprint(products_bp)
 
