@@ -36,8 +36,8 @@ class User(db.Model):
     #role = db.Column(db.String(20), nullable=False, server_default="buyer")
 
     # === TAHAP RELATIONSHIP: tambahkan dua baris ini di commit terakhir ===
-    #products = db.relationship("Product", back_populates="seller")
-    #orders = db.relationship("Order", back_populates="user")
+    products = db.relationship("Product", back_populates="seller")
+    orders = db.relationship("Order", back_populates="user")
 
     def to_dict(self):
         return {
@@ -56,7 +56,7 @@ class Category(db.Model):
     name = db.Column(db.String(100), unique=True, nullable=False)
 
     # TAHAP RELATIONSHIP
-    #products = db.relationship("Product", back_populates="category")
+    products = db.relationship("Product", back_populates="category")
 
 
 class Product(db.Model):
@@ -76,9 +76,9 @@ class Product(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
 
     # TAHAP RELATIONSHIP
-    #category = db.relationship("Category", back_populates="products")
-    #seller = db.relationship("User", back_populates="products")
-    #orders = db.relationship("Order", secondary=order_items, viewonly=True)
+    category = db.relationship("Category", back_populates="products")
+    seller = db.relationship("User", back_populates="products")
+    orders = db.relationship("Order", secondary=order_items, viewonly=True)
 
 
 class Order(db.Model):
@@ -98,9 +98,9 @@ class Order(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
 
     # TAHAP RELATIONSHIP
-    #user = db.relationship("User", back_populates="orders")
-    #products = db.relationship("Product", secondary=order_items, viewonly=True)
-    #payments = db.relationship("Payment", back_populates="order")
+    user = db.relationship("User", back_populates="orders")
+    products = db.relationship("Product", secondary=order_items, viewonly=True)
+    payments = db.relationship("Payment", back_populates="order")
 
 
 class Payment(db.Model):
@@ -121,4 +121,4 @@ class Payment(db.Model):
     paid_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
 
     # TAHAP RELATIONSHIP
-    #order = db.relationship("Order", back_populates="payments")
+    order = db.relationship("Order", back_populates="payments")
