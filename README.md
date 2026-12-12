@@ -1,31 +1,117 @@
-# RevoShop - Database Schema
+# RevoShop
 
-Skema database PostgreSQL untuk toko online RevoShop (Checkpoint 1, Backend Development).
+Backend toko online RevoShop dengan PostgreSQL (Checkpoint 1) dan Flask + SQLAlchemy + Flask-Migrate (Checkpoint 2), modul Backend Development.
 
 ## Tabel
 `users`, `categories`, `products`, `orders`, `order_items`, `payments`
 
-## Setup lokal
+## Checkpoint 1: Database dengan file SQL
 
 1. Install PostgreSQL dan pastikan service berjalan.
 2. Buat database:
    ```bash
-<<<<<<< HEAD
-   psql -U postgres -c "CREATE DATABASE revoshop-db;"
-=======
+   psql -U postgres -c "CREATE DATABASE revoshop_db;"
    ```
 3. Jalankan file SQL berurutan:
    ```bash
-   psql -U postgres -d revoshop-db -f schema.sql
-   psql -U postgres -d revoshop-db -f seed.sql
-   psql -U postgres -d revoshop-db -f queries.sql
+   psql -U postgres -d revoshop_db -f schema.sql
+   psql -U postgres -d revoshop_db -f seed.sql
+   psql -U postgres -d revoshop_db -f queries.sql
    ```
 4. Cek hasilnya:
    ```bash
-   psql -U postgres -d revoshop-db -c "\dt"
+   psql -U postgres -d revoshop_db -c "\dt"
    ```
 
 `schema.sql` bisa dijalankan ulang kapan saja karena menghapus tabel lama terlebih dahulu.
+
+## Checkpoint 2: Flask, SQLAlchemy, dan Flask-Migrate
+
+Struktur tabel pada Checkpoint 2 dibuat oleh migrasi Flask-Migrate, bukan oleh `schema.sql`. 
+
+```bash
+psql -U postgres -d revoshop_db -c "DROP TABLE IF EXISTS payments, order_items, orders, products, categories, users CASCADE;"
+```
+
+### Struktur proyek
+```
+revoshop-db/
+├── app/
+│   ├── __init__.py        # create_app (Flask, SQLAlchemy, blueprint)
+│   ├── extensions.py      # objek db dan migrate
+│   ├── models.py          # User, Category, Product, Order, Payment, order_items
+│   ├── seed.py            # perintah `flask seed`
+│   └── routes/
+│       ├── products.py    # GET /products, GET /products/<id> (hardcoded)
+│       └── users.py       # POST /register, GET /users/<id>
+├── migrations/            # riwayat Flask-Migrate (termasuk penambahan kolom role)
+├── docs/                  # gambar ERD
+├── config.py              # konfigurasi (SQLALCHEMY_DATABASE_URI dari .env)
+├── run.py
+├── requirements.txt
+├── .env.example
+└── schema.sql, seed.sql, queries.sql   # Checkpoint 1
+```
+
+### Menjalankan
+
+1. Buat virtual environment dan install dependency:
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate          # Windows (PowerShell/CMD)
+   source venv/Scripts/activate   # Git Bash
+   pip install -r requirements.txt
+   ```
+2. Salin `.env.example` menjadi `.env`, lalu isi password PostgreSQL pada `SQLALCHEMY_DATABASE_URI`:
+   ```
+   SQLALCHEMY_DATABASE_URI=postgresql+psycopg2://postgres:PASSWORD@localhost:5432/revoshop_db
+   ```
+   Kalau password mengandung karakter khusus, encode dulu (misalnya `@` menjadi `%40`).
+3. Pastikan database `revoshop_db` sudah ada (lihat langkah 2 Checkpoint 1).
+4. Terapkan migrasi dan isi data sample:
+   ```bash
+   flask --app run db upgrade
+   flask --app run seed
+   ```
+   Data sample sama dengan `seed.sql` Checkpoint 1: 6 user, 4 kategori, 10 produk, 6 order, 10 order_items, dan 5 payment. Password semua user sample adalah `password123`.
+5. Jalankan server:
+   ```bash
+   flask --app run run --debug
+   ```
+
+### Endpoint
+
+| Method | URL | Keterangan |
+|---|---|---|
+| GET | `/products` | Daftar produk (data hardcoded) |
+| GET | `/products/<id>` | Detail produk, 404 kalau tidak ada |
+| POST | `/register` | Buat user baru (`username`, `email`, `password`) |
+| GET | `/users/<id>` | Ambil user berdasarkan id, 404 kalau tidak ada |
+| GET | `/health/db` | Cek koneksi ke `revoshop_db` |
+
+Contoh body `POST /register`:
+```json
+{
+  "username": "tono",
+  "email": "tono@revoshop.test",
+  "password": "rahasia123"
+}
+```
+
+### Migrasi
+- `initial schema`: membuat tabel `users`, `categories`, `products`, `orders`, `order_items`, dan `payments`.
+- `add role column to users`: menambah kolom `role` (default `buyer`) tanpa mengubah baris yang sudah ada.
+
+Perintah yang dipakai untuk membuat migrasi baru:
+```bash
+flask --app run db migrate -m "pesan migrasi"
+flask --app run db upgrade
+```
+
+### Relasi antar model
+- `order_items` adalah tabel asosiasi (`db.Table`) yang menghubungkan `orders` dan `products` secara many-to-many, dengan kolom tambahan `quantity` dan `price`.
+- Satu `user` bisa menjadi penjual banyak `product` (`products.seller_id`) dan pemilik banyak `order`.
+- Satu `category` memiliki banyak `product`, dan satu `order` bisa memiliki beberapa `payment`.
 
 ## ERD
 
@@ -40,8 +126,10 @@ erDiagram
 
     users {
         int id PK
-        varchar name
+        varchar username
         varchar email
+        varchar password_hash
+        varchar role
         timestamp created_at
     }
     categories {
