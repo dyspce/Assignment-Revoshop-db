@@ -168,3 +168,17 @@ erDiagram
         timestamp paid_at
     }
 ```
+
+## Verifikasi many-to-many: order_items
+
+Tabel `order_items` adalah tabel asosiasi (`db.Table`) antara `orders` dan `products`. Satu order bisa berisi beberapa produk, dan satu produk bisa muncul di beberapa order. Data sample dari `flask --app run seed` membuat order 1, 3, 4, dan 5 masing-masing terhubung ke dua produk.
+
+Query untuk membuktikannya (jalankan di pgAdmin atau psql):
+
+```sql
+SELECT o.id AS order_id, p.name AS product, oi.quantity, oi.price
+FROM order_items oi
+JOIN orders o ON o.id = oi.order_id
+JOIN products p ON p.id = oi.product_id
+ORDER BY o.id, p.id;
+```
