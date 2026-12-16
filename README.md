@@ -97,6 +97,11 @@ Contoh body `POST /register`:
   "password": "rahasia123"
 }
 ```
+Aturan validasi `POST /register`:
+- `username`, `email`, dan `password` wajib berupa teks
+- `username` maksimal 80 karakter
+- `email` harus berformat valid (contoh: `nama@domain.com`)
+- `password` minimal 8 dan maksimal 128 karakter
 
 ### Migrasi
 - `initial schema`: membuat tabel `users`, `categories`, `products`, `orders`, `order_items`, dan `payments`.
