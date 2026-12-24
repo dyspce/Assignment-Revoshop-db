@@ -6,6 +6,8 @@ from config import Config
 from .extensions import db, migrate
 
 from .routes.users import users_bp
+from .routes.auth import auth_bp
+
 
 def create_app(config_class=Config):
     app = Flask(__name__)
@@ -21,6 +23,7 @@ def create_app(config_class=Config):
 
     app.register_blueprint(products_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(auth_bp)
 
     @app.get("/health/db")
     def health_db():
