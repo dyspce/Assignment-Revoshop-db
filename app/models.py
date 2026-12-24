@@ -80,6 +80,20 @@ class Product(db.Model):
     seller = db.relationship("User", back_populates="products")
     orders = db.relationship("Order", secondary=order_items, viewonly=True)
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "category_id": self.category_id,
+            "category_name": self.category.name if self.category else None,
+            "seller_id": self.seller_id,
+            "seller_username": self.seller.username if self.seller else None,
+            "name": self.name,
+            "description": self.description,
+            "price": float(self.price) if self.price is not None else None,
+            "stock": self.stock,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
 
 class Order(db.Model):
     __tablename__ = "orders"

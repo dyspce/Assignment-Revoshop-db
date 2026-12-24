@@ -66,3 +66,81 @@ def validate_registration(data):
         return None, error
 
     return {"username": username, "email": email, "password": password}, None
+
+# ---------------------------------------------------------------------------
+# Validasi untuk Product Module (Checkpoint 3)
+# ---------------------------------------------------------------------------
+import math
+
+MAX_PRODUCT_NAME_LENGTH = 150
+MAX_PRICE = 99999999.99  # batas kolom NUMERIC(10,2)
+
+
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _is_positive_int(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 1
+
+
+def validate_product(data, partial=False):
+    """Validasi body JSON untuk POST /products (partial=False)
+    dan PUT /products/<id> (partial=True).
+
+    Mengembalikan (data_bersih, None, None) kalau valid,
+    atau (None, pesan_error, status_code) kalau tidak valid.
+    """
+    if not isinstance(data, dict):
+        return None, "Request body must be a JSON object", 400
+    if not data:
+        if partial:
+            return None, "No fields provided to update", 400
+        return None, "Request body must be a JSON object", 400
+
+    if not partial:
+        for field in ("name", "price", "category_id", "seller_id"):
+            if data.get(field) is None:
+                return None, f"{field} is required", 400
+
+    cleaned = {}
+
+    if "name" in data:
+        name = data["name"]
+        if not isinstance(name, str) or not name.strip():
+            return None, "name must be a non-empty string", 422
+        if len(name.strip()) > MAX_PRODUCT_NAME_LENGTH:
+            return None, f"name must be at most {MAX_PRODUCT_NAME_LENGTH} characters", 422
+        cleaned["name"] = name.strip()
+
+    if "price" in data:
+        price = data["price"]
+        if (
+            not _is_number(price)
+            or not math.isfinite(price)
+            or price < 0
+            or price > MAX_PRICE
+        ):
+            return None, "price must be a non-negative number", 422
+        cleaned["price"] = price
+
+    if "stock" in data:
+        stock = data["stock"]
+        if not isinstance(stock, int) or isinstance(stock, bool) or stock < 0:
+            return None, "stock must be a non-negative integer", 422
+        cleaned["stock"] = stock
+
+    for field in ("category_id", "seller_id"):
+        if field in data:
+            value = data[field]
+            if not _is_positive_int(value):
+                return None, f"{field} must be a positive integer", 422
+            cleaned[field] = value
+
+    if "description" in data:
+        description = data["description"]
+        if description is not None and not isinstance(description, str):
+            return None, "description must be a string or null", 422
+        cleaned["description"] = description
+
+    return cleaned, None, None
