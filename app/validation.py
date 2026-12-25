@@ -179,3 +179,67 @@ def validate_category(data, partial=False):
         cleaned["name"] = name.strip()
 
     return cleaned, None, None
+
+
+# ---------------------------------------------------------------------------
+# Validasi untuk Order Module (Checkpoint 3)
+# ---------------------------------------------------------------------------
+
+# Status yang dianggap "aktif" (dipakai products.py untuk guard delete produk)
+ACTIVE_ORDER_STATUSES = ("pending", "paid", "shipped")
+VALID_ORDER_STATUSES = ("pending", "paid", "shipped", "completed", "cancelled")
+
+
+def validate_order_create(data):
+    """Validasi body JSON untuk POST /orders.
+
+    Bentuk yang diharapkan:
+    {"user_id": 1, "items": [{"product_id": 1, "quantity": 2}, ...]}
+
+    Mengembalikan (data_bersih, None, None) kalau valid,
+    atau (None, pesan_error, status_code) kalau tidak valid.
+    """
+    if not isinstance(data, dict) or not data:
+        return None, "Request body must be a JSON object", 400
+
+    user_id = data.get("user_id")
+    if not _is_positive_int(user_id):
+        return None, "user_id must be a positive integer", 400
+
+    items = data.get("items")
+    if not isinstance(items, list) or not items:
+        return None, "items must be a non-empty list", 400
+
+    cleaned_items = []
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            return None, f"items[{index}] must be an object", 400
+        product_id = item.get("product_id")
+        quantity = item.get("quantity")
+        if not _is_positive_int(product_id):
+            return None, f"items[{index}].product_id must be a positive integer", 400
+        if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 1:
+            return None, f"items[{index}].quantity must be a positive integer", 400
+        cleaned_items.append({"product_id": product_id, "quantity": quantity})
+
+    return {"user_id": user_id, "items": cleaned_items}, None, None
+
+def validate_order_update(data):
+    """Validasi body JSON untuk PUT /orders/<id>.
+
+    Saat ini mendukung pembaruan status sesuai ck_orders_status_valid.
+    Mengembalikan (data_bersih, None, None) kalau valid,
+    atau (None, pesan_error, status_code) kalau tidak valid.
+    """
+    if not isinstance(data, dict) or not data:
+        return None, "No fields provided to update", 400
+
+    status_val = data.get("status")
+    if not isinstance(status_val, str) or status_val not in VALID_ORDER_STATUSES:
+        return (
+            None,
+            f"status must be one of: {', '.join(VALID_ORDER_STATUSES)}",
+            422,
+        )
+
+    return {"status": status_val}, None, None

@@ -1,6 +1,7 @@
 # Kredensial & konfigurasi lokal
 .env
 .env.*
+!.env.example
 .pgpass
 pgpass.conf
 

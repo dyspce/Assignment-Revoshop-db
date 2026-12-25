@@ -3,13 +3,10 @@ from sqlalchemy.exc import IntegrityError
 
 from ..extensions import db
 from ..models import Category, Order, Product, User, order_items
-from ..validation import validate_product
+from ..validation import ACTIVE_ORDER_STATUSES, validate_product
 
 products_bp = Blueprint("products", __name__)
 
-# Status order yang dianggap "aktif" (menghalangi penghapusan produk).
-# completed dan cancelled dianggap sudah selesai, jadi tidak diblokir.
-ACTIVE_ORDER_STATUSES = ("pending", "paid", "shipped")
 
 
 @products_bp.get("/products")

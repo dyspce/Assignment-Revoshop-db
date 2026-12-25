@@ -122,6 +122,16 @@ class Order(db.Model):
     products = db.relationship("Product", secondary=order_items, viewonly=True)
     payments = db.relationship("Payment", back_populates="order")
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "buyer_username": self.user.username if self.user else None,
+            "total": float(self.total) if self.total is not None else None,
+            "status": self.status,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
 
 class Payment(db.Model):
     """Tidak diminta di scope Checkpoint 2, tapi ada di schema Checkpoint 1.
