@@ -58,6 +58,12 @@ class Category(db.Model):
     # TAHAP RELATIONSHIP
     products = db.relationship("Product", back_populates="category")
 
+    def to_dict(self, include_products=False):
+        data = {"id": self.id, "name": self.name}
+        if include_products:
+            data["products"] = [p.to_dict() for p in self.products]
+        return data
+
 
 class Product(db.Model):
     __tablename__ = "products"

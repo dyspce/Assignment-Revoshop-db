@@ -18,10 +18,12 @@ def create_app(config_class=Config):
 
     from . import models  # noqa: F401
     from .routes.products import products_bp
+    from .routes.categories import categories_bp
     from .seed import seed_command
     app.cli.add_command(seed_command)
 
     app.register_blueprint(products_bp)
+    app.register_blueprint(categories_bp)
     app.register_blueprint(users_bp)
     app.register_blueprint(auth_bp)
 

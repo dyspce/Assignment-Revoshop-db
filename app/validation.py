@@ -144,3 +144,38 @@ def validate_product(data, partial=False):
         cleaned["description"] = description
 
     return cleaned, None, None
+
+
+# ---------------------------------------------------------------------------
+# Validasi untuk Category Module (Checkpoint 3)
+# ---------------------------------------------------------------------------
+MAX_CATEGORY_NAME_LENGTH = 100
+
+
+def validate_category(data, partial=False):
+    """Validasi body JSON untuk POST /categories (partial=False)
+    dan PUT /categories/<id> (partial=True).
+
+    Mengembalikan (data_bersih, None, None) kalau valid,
+    atau (None, pesan_error, status_code) kalau tidak valid.
+    """
+    if not isinstance(data, dict):
+        return None, "Request body must be a JSON object", 400
+    if not data:
+        if partial:
+            return None, "No fields provided to update", 400
+        return None, "Request body must be a JSON object", 400
+
+    if not partial and data.get("name") is None:
+        return None, "name is required", 400
+
+    cleaned = {}
+    if "name" in data:
+        name = data["name"]
+        if not isinstance(name, str) or not name.strip():
+            return None, "name must be a non-empty string", 422
+        if len(name.strip()) > MAX_CATEGORY_NAME_LENGTH:
+            return None, f"name must be at most {MAX_CATEGORY_NAME_LENGTH} characters", 422
+        cleaned["name"] = name.strip()
+
+    return cleaned, None, None
