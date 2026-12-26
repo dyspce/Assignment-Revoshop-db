@@ -257,10 +257,3 @@ JOIN products p ON p.id = oi.product_id
 ORDER BY o.id, p.id;
 ```
 
-## Screenshots
-
-Bukti demo (ditambahkan di folder `docs/` atau dilampirkan terpisah sesuai instruksi pengumpulan):
-
-- **Postman**, satu screenshot per method untuk tiap modul (GET, POST, PUT, DELETE): products, categories, orders, serta register dan login.
-- **pgAdmin**, tampilan tabel lokal: struktur dan isi `users` (kolom `role`), `products`, `categories`, `orders`, dan `order_items` (bukti relasi many-to-many, lihat query di atas).
-- **Hasil pytest** (`pytest -v`), menunjukkan seluruh tes lulus.
