@@ -34,6 +34,17 @@ def _order_items_detail(order_id):
     ]
 
 
+def _aggregate_quantities(items):
+    """Jumlahkan quantity per product_id dari item request.
+
+    Mengembalikan dict {product_id: total_quantity}."""
+    totals = {}
+    for item in items:
+        pid = item["product_id"]
+        totals[pid] = totals.get(pid, 0) + item["quantity"]
+    return totals
+
+
 @orders_bp.post("/orders")
 def create_order():
     """Tidak ada session/token (lihat catatan 'logged-in user' di soal):
@@ -51,6 +62,17 @@ def create_order():
         if product is None:
             return jsonify(error=f"product_id {item['product_id']} tidak ditemukan"), 422
         products_by_id[item["product_id"]] = product
+
+    requested = _aggregate_quantities(cleaned["items"])
+    for product_id in sorted(requested):
+        available = products_by_id[product_id].stock
+        if requested[product_id] > available:
+            return jsonify(
+                error=(
+                    f"Stok produk {product_id} tidak mencukupi: "
+                    f"tersedia {available}, diminta {requested[product_id]}"
+                )
+            ), 422
 
     total = sum(
         products_by_id[item["product_id"]].price * item["quantity"]
@@ -73,6 +95,25 @@ def create_order():
             for item in cleaned["items"]
         ],
     )
+
+    # Kurangi stok secara atomik; urut product_id menaik agar tidak deadlock.
+    for product_id in sorted(requested):
+        qty = requested[product_id]
+        result_proxy = db.session.execute(
+            db.update(Product)
+            .where(Product.id == product_id, Product.stock >= qty)
+            .values(stock=Product.stock - qty)
+        )
+        if result_proxy.rowcount != 1:
+            db.session.rollback()
+            current = db.session.get(Product, product_id)
+            available = current.stock if current is not None else 0
+            return jsonify(
+                error=(
+                    f"Stok produk {product_id} tidak mencukupi: "
+                    f"tersedia {available}, diminta {qty}"
+                )
+            ), 422
 
     try:
         db.session.commit()
