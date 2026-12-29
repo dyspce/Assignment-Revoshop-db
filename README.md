@@ -25,6 +25,9 @@ RevoShop adalah backend REST API untuk toko online sederhana. Pembeli bisa menda
 - **pgAdmin** — GUI untuk memeriksa database secara lokal
 - **pytest** — automated test
 - **python-dotenv** — memuat konfigurasi dari file `.env`
+- **gunicorn** — WSGI server untuk menjalankan aplikasi di production
+- **Locust** — load testing (alur GET products → GET product → POST order → GET order)
+- **[ISI: nama platform deployment, mis. Render / Railway]** — hosting API dan database production
 
 ## How to run locally
 
@@ -256,4 +259,28 @@ JOIN orders o ON o.id = oi.order_id
 JOIN products p ON p.id = oi.product_id
 ORDER BY o.id, p.id;
 ```
+
+
+## Deployment
+
+API dan database RevoShop di-deploy ke **[ISI: nama platform]**.
+
+- **Live API**: `[ISI: URL API production, mis. https://revoshop-api.onrender.com]`
+- **Database**: PostgreSQL terkelola di platform yang sama, dihubungkan lewat environment variable `SQLALCHEMY_DATABASE_URI` (atau `DATABASE_URL`, keduanya didukung oleh `config.py`).
+
+### Cara deploy
+
+1. Push repo ini ke GitHub (sudah).
+2. Buat Web Service baru di Render, hubungkan ke repo ini.
+3. Set environment variable di dashboard Render
+   - `SQLALCHEMY_DATABASE_URI` (atau biarkan Render menyuntik `DATABASE_URL` dari database terkelolanya)
+   - `SECRET_KEY` (string acak, jangan sama dengan yang dipakai lokal)
+   - `FLASK_DEBUG=0`
+4. Start command: `gunicorn run:app` (lihat `Procfile`).
+5. Setelah live, jalankan migrasi sekali ke database production:
+   ```bash
+   flask --app run db upgrade
+   ```
+   (dijalankan dari komputer lokal dengan `SQLALCHEMY_DATABASE_URI` diarahkan sementara ke database production, atau lewat shell/console yang disediakan Render).
+6. Jalankan `flask --app run seed` sekali kalau database production masih kosong dan perlu data contoh.
 
